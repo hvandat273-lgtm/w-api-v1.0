@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const modelSel = document.getElementById('model-select');
   const savedModel = normalizeModelValue(State.getModel());
-  modelSel.value = [...modelSel.options].some(option => option.value === savedModel) ? savedModel : 'auto';
+  modelSel.value = [...modelSel.options].some(option => option.value === savedModel) ? savedModel : modelSel.options[0].value;
   State.setModel(modelSel.value);
   modelSel.addEventListener('change', e => {
     const model = normalizeModelValue(e.target.value);

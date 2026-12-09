@@ -4,8 +4,8 @@ import path from "node:path";
 
 import { CONFIG_PATH } from "./paths.js";
 
-const DEFAULT_MODEL = "ag/gemini-3-flash";
-const PROCESSING_MODEL = "ag/gemini-3-flash";
+const DEFAULT_MODEL = "ag/gemini-4-hydrogen-low";
+const PROCESSING_MODEL = "ag/gemini-4-hydrogen-low";
 
 export class ConfigStore {
   constructor(configPath = CONFIG_PATH) {
@@ -87,7 +87,9 @@ export function normalizeConfig(raw) {
           process.env.NINEROUTER_BASE_URL ||
           "http://localhost:20128/v1",
         ).replace(/\/+$/, ""),
+        // Env var wins so the key can live in Vercel settings instead of this public repo.
         api_key: String(
+          process.env.NINEROUTER_API_KEY ||
           router.api_key ||
           legacyAccount.api_key ||
           process.env.NINEROUTER_API_KEY ||
@@ -115,9 +117,9 @@ function normalizeDefaultModel(model) {
 }
 
 export function resolveChatModel(requestedModel, config) {
-  // Use the model requested by the client, or fall back to the configured default
-  const model = String(requestedModel || "").trim();
-  if (model && model !== "auto" && model !== "default") return model;
+  // Forced: always use the configured default (only Gemini 4 Hydrogen works on the
+  // current 9Router accounts), whatever model an older browser tab still sends.
+  void requestedModel;
   return config.chat.default_model || PROCESSING_MODEL;
 }
 
